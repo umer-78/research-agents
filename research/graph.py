@@ -48,8 +48,9 @@ def trace(state, node, status, t_in, t_out, started):
     state["step"] += 1
 
 
-def run(run_id, question, web, known, store, budget=Budget(), crash_after=None):
+def run(run_id, question, web, known, store, budget=None, crash_after=None):
     """Run (or resume) to the end; `crash_after` stops after that many steps, as a killed process would."""
+    budget = budget or Budget()
     state = store.latest(run_id) or {"run": run_id, "question": question, "step": 0, "stage": "plan", "tokens": 0,
                                      "plan": None, "attempts": {}, "pass": 0, "report": None, "status": "running",
                                      "trace": [], "elapsed": 0.0}

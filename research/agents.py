@@ -52,7 +52,7 @@ def planner(question, known, max_subquestions):
         if m and len(name) > 2:
             entities.append((m.start(), name))
             text = text[:m.start()] + " " * len(name) + text[m.end():]
-    aspects = [a for a, pattern in ASPECTS.items() if re.search(pattern, question, re.I)] or ["summary"]
+    aspects = [a for a, pattern in ASPECTS.items() if re.search(pattern, question, re.IGNORECASE)] or ["summary"]
     subs = [SubQuestion(e, a) for _, e in sorted(entities) for a in aspects]
     return Plan(question, subs[:max_subquestions])
 

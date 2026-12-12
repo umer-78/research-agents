@@ -29,7 +29,8 @@ def correct(f, facts):
     return f["value"] == facts[f["aspect"]]
 
 
-def evaluate(pgs, web, qs, known, budget=Budget()):
+def evaluate(pgs, web, qs, known, budget=None):
+    budget = budget or Budget()
     by_name = {norm(p["name"]): (u, p) for u, p in pgs.items()}
     rows = []
     for i, q in enumerate(qs):
@@ -69,16 +70,16 @@ def bench():
             gaps[g] = gaps.get(g, 0) + 1
     pct = lambda a, b: f"{100 * a / b:.1f}%"
     lines = [f"{len(rows)} questions, {total('subquestions')} sub-questions, tools failing 15% of the time.", "",
-             f"- Answered: {total('answered')} ({pct(total('answered'), total('subquestions'))}); unanswered, and said so "
-             f"in the report: {sum(gaps.values())} ({', '.join(f'{k} {v}' for k, v in sorted(gaps.items()))}).",
-             f"- Claims matching the PyPI record behind the page: {total('correct')} of {total('answered')} "
+             (f"- Answered: {total('answered')} ({pct(total('answered'), total('subquestions'))}); unanswered, and said so "
+             f"in the report: {sum(gaps.values())} ({', '.join(f'{k} {v}' for k, v in sorted(gaps.items()))})."),
+             (f"- Claims matching the PyPI record behind the page: {total('correct')} of {total('answered')} "
              f"({pct(total('correct'), total('answered'))}). Citations whose snippet contains the claim, on the entity's own page: "
-             f"{total('supported')} of {total('answered')}.",
-             f"- Tool failures met: {total('failures_seen')}; sub-questions retried after the one send-back: {total('retried')}; "
+             f"{total('supported')} of {total('answered')}."),
+             (f"- Tool failures met: {total('failures_seen')}; sub-questions retried after the one send-back: {total('retried')}; "
              f"runs that used the send-back: {sum(r['sent_back'] > 0 for r in rows)}; runs stopped by a budget: "
-             f"{sum(r['status'] != 'done' for r in rows)}.",
-             f"- Metered tokens per run: median {statistics.median(r['tokens'] for r in rows):,.0f}, max "
-             f"{max(r['tokens'] for r in rows):,} (ceiling {Budget().max_tokens:,}); steps per run: max {max(r['steps'] for r in rows)}.",
+             f"{sum(r['status'] != 'done' for r in rows)}."),
+             (f"- Metered tokens per run: median {statistics.median(r['tokens'] for r in rows):,.0f}, max "
+             f"{max(r['tokens'] for r in rows):,} (ceiling {Budget().max_tokens:,}); steps per run: max {max(r['steps'] for r in rows)}."),
              f"- Runs killed at a random step and resumed from the store: {same} of 20 ended with the same report and path.", "",
              "| Tool failure rate | Sub-questions answered | Median tokens per run |", "|---|---|---|"]
     lines += [f"| {int(100 * k)}% | {100 * v['answered']:.1f}% | {v['tokens']:,.0f} |" for k, v in sweep.items()]
